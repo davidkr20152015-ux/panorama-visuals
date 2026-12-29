@@ -1,0 +1,30 @@
+name: Build JAR
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Build JAR with Gradle
+        # Собери проект, включая все папки из resources
+        run: ./gradlew build --no-daemon
+
+      - name: Save JAR file
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-jar
+          path: build/libs/*.jar
