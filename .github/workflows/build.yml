@@ -1,17 +1,19 @@
 name: Build JAR
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
@@ -19,16 +21,19 @@ jobs:
       - name: Compile and pack JAR
         run: |
           mkdir -p build/classes
-          find src/main/java -name "*.java" > sources.txt
-          if [ -s sources.txt ]; then
-            javac -d build/classes @sources.txt
+          if [ -d src/main/java ]; then
+            find src/main/java -name "*.java" > sources.txt
+            if [ -s sources.txt ]; then
+              javac -d build/classes @sources.txt
+            fi
           fi
           if [ -d src/main/resources ]; then
             cp -r src/main/resources/* build/classes/ 2>/dev/null || true
           fi
           jar --create --file app.jar -C build/classes .
 
-      - uses: actions/upload-artifact@v4
+      - name: Save JAR file
+        uses: actions/upload-artifact@v4
         with:
           name: compiled-jar
           path: app.jar
